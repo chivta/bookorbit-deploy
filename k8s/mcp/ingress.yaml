@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: bookorbit-tailnet-only@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: bookorbit-mcp.chivtar.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp
+                port:
+                  name: http
