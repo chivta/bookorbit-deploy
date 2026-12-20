@@ -10,6 +10,10 @@ resources:
   - app/deployment.yaml
   - app/service.yaml
   - ingress.yaml
+  - mcp/deployment.yaml
+  - mcp/service.yaml
+  - mcp/middleware.yaml
+  - mcp/ingress.yaml
   - monitoring/probe.yaml
   - monitoring/prometheusrule.yaml
   - monitoring/dashboard.yaml
