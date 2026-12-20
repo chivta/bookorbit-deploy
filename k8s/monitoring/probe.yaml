@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: bookorbit
+  labels:
+    release: kube-prometheus-stack
+spec:
+  module: http_html
+  prober:
+    url: prometheus-blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - https://bookorbit.chivtar.dev

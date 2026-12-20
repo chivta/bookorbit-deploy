@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bookorbit
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: bookorbit
+      rules:
+        - alert: BookOrbitDown
+          expr: probe_success{instance="https://bookorbit.chivtar.dev"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "bookorbit.chivtar.dev недоступний понад 5 хвилин"
