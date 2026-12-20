@@ -13,6 +13,8 @@ spec:
       labels:
         app: mcp
     spec:
+      # Service-link env vars (MCP_PORT=tcp://...) collide with the server's MCP_* settings
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
