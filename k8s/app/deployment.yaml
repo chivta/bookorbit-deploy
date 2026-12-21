@@ -15,6 +15,11 @@ spec:
       labels:
         app: bookorbit
     spec:
+      # With ndots:5 the image's musl resolver fails on a search-suffix candidate and never tries external names.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
