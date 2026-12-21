@@ -21,7 +21,7 @@ spec:
         runAsGroup: 10001
       containers:
         - name: mcp
-          image: ghcr.io/chivta/bookorbit-deploy/mcp:973218fd90302b02ef87ab4c61ab7025b027d06c
+          image: ghcr.io/chivta/bookorbit-deploy/mcp:c08df4d2488c45bfa0d4dddd261f8fecef65ad8c
           ports:
             - name: http
               containerPort: 8000
