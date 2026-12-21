@@ -173,6 +173,9 @@ The server reads these environment variables (see `.env.example`):
 - `BOOKORBIT_RETRIES` — retries for transient failures (timeouts, 429/5xx) with
   exponential backoff (default `2`); `BOOKORBIT_BACKOFF` sets the base delay in
   seconds (default `0.5`).
+- `OIDC_ISSUER` — Authentik provider issuer, with the trailing slash. When set, HTTP
+  clients must sign in there. `OIDC_AUDIENCE` (the provider's client ID) and
+  `MCP_PUBLIC_URL` (this server's public origin) are then required.
 
 ## Logging
 
@@ -206,7 +209,7 @@ Serves streamable-HTTP MCP at `http://127.0.0.1:8000/mcp`. Override with `MCP_HO
 `MCP_PORT`, `MCP_PATH`. Press Ctrl-C to stop. `uv run bookorbit-mcp` (the installed
 console script) is equivalent to `uv run server.py`.
 
-> **Security:** this endpoint has no auth of its own and acts with your API key, so
+> **Security:** without `OIDC_ISSUER` this endpoint has no auth and acts with your API key, so
 > anyone who can reach the port can do whatever the key allows. Keep it bound to
 > `127.0.0.1` (the default). Only set `MCP_HOST=0.0.0.0` behind a reverse proxy that
 > adds TLS + authentication.
@@ -255,7 +258,7 @@ docker run --rm \
 The MCP endpoint is served at `http://127.0.0.1:8000/mcp`.
 
 > **Security:** the publish mapping above binds to `127.0.0.1` on purpose — the endpoint
-> has no auth of its own and acts with your API key. If your BookOrbit runs in its own
+> has no auth without `OIDC_ISSUER` and acts with your API key. If your BookOrbit runs in its own
 > container, point `BOOKORBIT_URL` at it over a shared Docker network (or
 > `host.docker.internal`) rather than `localhost`. Only expose the port beyond loopback
 > behind a reverse proxy that adds TLS + authentication.

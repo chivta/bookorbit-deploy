@@ -33,6 +33,12 @@ spec:
                 secretKeyRef:
                   name: app-secrets
                   key: BOOKORBIT_API_KEY
+            - name: OIDC_ISSUER
+              value: https://auth.chivtar.dev/application/o/bookorbit-mcp/
+            - name: OIDC_AUDIENCE
+              value: bookorbit-mcp
+            - name: MCP_PUBLIC_URL
+              value: https://bookorbit-mcp.chivtar.dev
           livenessProbe:
             tcpSocket:
               port: http

@@ -26,7 +26,9 @@ from typing import Any, Literal, get_args
 import httpx
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
-from pydantic import BaseModel
+from fastmcp.server.auth import RemoteAuthProvider
+from fastmcp.server.auth.providers.jwt import JWTVerifier
+from pydantic import AnyHttpUrl, BaseModel
 
 from log import configure_logging, get_logger
 
@@ -40,6 +42,10 @@ TIMEOUT = float(os.environ.get("BOOKORBIT_TIMEOUT", "120"))
 # Retries (with exponential backoff) for transient failures: timeouts and 429/5xx.
 RETRIES = int(os.environ.get("BOOKORBIT_RETRIES", "2"))
 BACKOFF = float(os.environ.get("BOOKORBIT_BACKOFF", "0.5"))
+# Authentik issuer whose tokens MCP clients must present; unset leaves the endpoint open.
+OIDC_ISSUER = os.environ.get("OIDC_ISSUER")
+# offline_access makes clients request a refresh token, so they don't have to sign in again.
+OIDC_SCOPES = ["openid", "offline_access"]
 
 log = get_logger("bookorbit")
 
@@ -1463,9 +1469,23 @@ async def lifespan(_server: FastMCP) -> AsyncIterator[None]:
         await client.close()
 
 
+auth: RemoteAuthProvider | None = None
+if OIDC_ISSUER:
+    auth = RemoteAuthProvider(
+        token_verifier=JWTVerifier(
+            jwks_uri=f"{OIDC_ISSUER}jwks/",
+            issuer=OIDC_ISSUER,
+            audience=os.environ["OIDC_AUDIENCE"],
+        ),
+        authorization_servers=[AnyHttpUrl(OIDC_ISSUER)],
+        base_url=os.environ["MCP_PUBLIC_URL"],
+        scopes_supported=OIDC_SCOPES,
+    )
+
 mcp = FastMCP(
     name="bookorbit",
     lifespan=lifespan,
+    auth=auth,
     instructions=(
         "Tools for a self-hosted BookOrbit library. Book, collection and library IDs "
         "are not guessable: use list_books / search_books, list_collections and "
