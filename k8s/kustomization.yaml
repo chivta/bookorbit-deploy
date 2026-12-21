@@ -12,7 +12,6 @@ resources:
   - ingress.yaml
   - mcp/deployment.yaml
   - mcp/service.yaml
-  - mcp/middleware.yaml
   - mcp/ingress.yaml
   - monitoring/probe.yaml
   - monitoring/prometheusrule.yaml
